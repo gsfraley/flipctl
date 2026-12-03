@@ -154,7 +154,7 @@ export class Showroom {
         }
     }
     /**
-     * Registers an app from YAML, as an agent would. Returns a message.
+     * Registers an app from YAML at runtime, as a remote client would. Returns a message.
      * @param {string} yaml
      * @param {string} tier
      * @param {string | null} [source]

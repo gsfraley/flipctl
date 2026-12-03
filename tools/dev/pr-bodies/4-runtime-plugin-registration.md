@@ -1,0 +1,15 @@
+- Validate every plugin manifest, from disk or the API, through one `plugin.Parse` path against the new `schemas/plugin-manifest.json` (JSON Schema 2020-12).
+- Add a declared `capabilities` manifest section (`network`, `devices`, `rf_transmit`) plus a daemon-computed `agent` capability for apps that send data to an assistant.
+- Replace the fixed app slice with a versioned registry that publishes immutable snapshots through an atomic swap.
+- Add `system`, `installed` and `ephemeral` trust tiers, where runtime-registered apps cannot replace or shadow higher tiers.
+- Store runtime manifests in a state directory, archive ephemeral ones at daemon start unless `-keep-ephemeral` is set, and allow restoring archived ones through the normal gate.
+- Add `GET /api/v1/plugins`, `GET/PUT/DELETE /api/v1/plugins/{id}` and `POST /api/v1/plugins/{id}/promote|restore`, accepted only from localhost by default and never from another browser origin.
+- Make registrations with sensitive or escalated capabilities, and every promotion, wait for a device confirmation that no API call can provide, emulated as a Confirm action in the TUI and Web UI with `-emulated-device-confirm`.
+- Run commands of non-system apps under bubblewrap with only their granted network and devices, falling back to an unsandboxed runner that warns on every job and in every view.
+- Rate-limit job starts per plugin in the daemon (`-job-rate`, `-job-burst`) and return 429 with `Retry-After` when exceeded.
+- Keep running jobs on the definition they started with when their plugin is replaced, and cancel them when it is removed.
+- Add `ViewApp`, a declarative view whose actions run registered command apps or `ask`/`revise`/`act` through a provider-neutral assistant interface, with only a deterministic scripted provider for now.
+- Emit `registry.changed` on the SSE stream and refresh the Web UI and TUI without restarts, with ephemeral apps visibly marked in both.
+- Document the new routes, event payload and job fields in `api/openapi.yaml`.
+- Add `fakecmds/fake-lora-rx` and `examples/runtime-registration/demo.sh`, which registers, confirms, runs, composes, replaces and removes plugins on a running compose stack.
+- Add `docs/runtime-registration.md`, ADR-0005, plugin guide and roadmap updates, and recorded demo evidence including live TUI and Web UI captures.

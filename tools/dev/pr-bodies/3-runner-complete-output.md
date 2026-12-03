@@ -1,0 +1,5 @@
+- Give `exec` line-splitting writers instead of reading `StdoutPipe`/`StderrPipe` in goroutines, so `Wait` can no longer close the pipes before the last output lines are read.
+- Fix silently dropped trailing output lines in both job results and streamed `job.output` events (reproduced: 11 of 40 stderr lines lost in one run).
+- Run each command in its own process group and kill the whole group on cancel so child processes cannot keep the output pipe open.
+- Bound the post-cancel output wait with `WaitDelay` as a backstop.
+- Add tests for complete output under the race detector and for prompt cancellation of a script that has child processes.

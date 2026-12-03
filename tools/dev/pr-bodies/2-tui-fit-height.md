@@ -1,0 +1,4 @@
+- Drop the trailing newline from interactive TUI frames so `View()` returns exactly the window height instead of height+1.
+- Fix stale rows left on screen after in-place view changes, caused by the terminal scrolling one row and Bubble Tea's line-diff redraw drifting out of sync.
+- Leave `--render-viewdoc` output and the golden files unchanged.
+- Add a test that the rendered frame height matches the window height for several sizes.

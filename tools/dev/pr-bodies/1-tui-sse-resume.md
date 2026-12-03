@@ -1,0 +1,5 @@
+- Track the highest SSE event id the TUI has consumed and resubscribe with `after=<id>` instead of replaying the daemon's whole event history on every reconnect.
+- Fix a refresh/reconnect busy loop in which each reconnect re-delivered the same `view.changed` (about 7,500 requests in 3 seconds after a single `app.open`).
+- Treat `events.reset` as a snapshot resync.
+- Wait one second before reconnecting when the daemon closes the event stream.
+- Add regression tests against a fake event stream and against the real daemon's replay behavior.

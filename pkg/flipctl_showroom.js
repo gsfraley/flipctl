@@ -97,7 +97,8 @@ export class Showroom {
         wasm.showroom_key(this.__wbg_ptr, ptr0, len0, ptr1, len1);
     }
     /**
-     * The LCD viewer's pixels as RGBA, tinted like the backlight.
+     * The LCD viewer's pixels as RGBA, tinted like the backlight, at the
+     * current moment of its animations. Call every animation frame.
      * @param {string} viewer
      * @returns {Uint8Array}
      */
@@ -240,6 +241,15 @@ export class Showroom {
         wasm.showroom_scroll(this.__wbg_ptr, ptr0, len0, val2);
     }
     /**
+     * Sets the status bar clock (`HH:MM`).
+     * @param {string} time
+     */
+    set_clock(time) {
+        const ptr0 = passStringToWasm0(time, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.showroom_set_clock(this.__wbg_ptr, ptr0, len0);
+    }
+    /**
      * @param {string} id
      * @param {string} value
      */
@@ -327,7 +337,7 @@ export class Showroom {
         }
     }
     /**
-     * Advances simulated jobs to `now_ms`.
+     * Advances simulated jobs and pending presses to `now_ms`.
      * @param {number} now_ms
      */
     tick(now_ms) {

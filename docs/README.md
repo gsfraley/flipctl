@@ -17,9 +17,10 @@ flowchart LR
   end
   E[Engine<br/>data, actions, jobs] -- "screen document<br/>(contract A)" --> L
   PR[Device profile<br/>screen, fonts, key positions] --> L
-  L[Layout<br/>frame + flexbox body] -- "frame<br/>(contract B)" --> D1[LCD painter]
-  L --> D2[Terminal painter]
-  L --> D3[Web painter]
+  L[Layout<br/>soft keys + flexbox body] --> F(["frame<br/>(contract B)"])
+  F --> D1[LCD painter]
+  F --> D2[Terminal painter]
+  F --> D3[Web painter]
 ```
 
 1. **Apps produce screen documents.** A screen is a title, up to four soft

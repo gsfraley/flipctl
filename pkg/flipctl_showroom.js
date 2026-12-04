@@ -21,6 +21,14 @@ export class Showroom {
         }
     }
     /**
+     * Whether a registration is waiting for the owner.
+     * @returns {boolean}
+     */
+    awaiting_approval() {
+        const ret = wasm.showroom_awaiting_approval(this.__wbg_ptr);
+        return ret !== 0;
+    }
+    /**
      * A click on a focusable item (`data-focus`) in the web viewer.
      * @param {string} viewer
      * @param {number} index
@@ -66,6 +74,34 @@ export class Showroom {
         } finally {
             wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
         }
+    }
+    /**
+     * The YAML of a generated app (see `GENERATED`), for the page to show
+     * and register.
+     * @param {string} id
+     * @returns {string | undefined}
+     */
+    generated(id) {
+        const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.showroom_generated(this.__wbg_ptr, ptr0, len0);
+        let v2;
+        if (ret[0] !== 0) {
+            v2 = getStringFromWasm0(ret[0], ret[1]);
+            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        }
+        return v2;
+    }
+    /**
+     * Whether an app is installed and allowed (not waiting for approval).
+     * @param {string} id
+     * @returns {boolean}
+     */
+    has_app(id) {
+        const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.showroom_has_app(this.__wbg_ptr, ptr0, len0);
+        return ret !== 0;
     }
     /**
      * @param {string} viewer

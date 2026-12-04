@@ -153,6 +153,16 @@ export class Showroom {
         return this;
     }
     /**
+     * Shows only this app: its entry screen becomes the root, so Back stops
+     * there. Its screen command starts unless it is already running.
+     * @param {string} id
+     */
+    pin(id) {
+        const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.showroom_pin(this.__wbg_ptr, ptr0, len0);
+    }
+    /**
      * A plugin's JSON reply (`{screen?, toast?}`).
      * @param {string} app
      * @param {string} reply
@@ -227,6 +237,18 @@ export class Showroom {
             return getStringFromWasm0(ptr4, len4);
         } finally {
             wasm.__wbindgen_free(deferred5_0, deferred5_1, 1);
+        }
+    }
+    /**
+     * Uninstalls a runtime app and stops its commands.
+     * @param {string} id
+     */
+    remove(id) {
+        const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.showroom_remove(this.__wbg_ptr, ptr0, len0);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
         }
     }
     /**
@@ -353,6 +375,20 @@ export class Showroom {
         } finally {
             wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
         }
+    }
+    /**
+     * A pointer press on an LCD at (x, y) in screen pixels: a soft key's
+     * label presses that key; a row or field is focused, then activated.
+     * @param {string} viewer
+     * @param {number} x
+     * @param {number} y
+     */
+    tap(viewer, x, y) {
+        const val2 = +x;
+        const val3 = +y;
+        const ptr0 = passStringToWasm0(viewer, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.showroom_tap(this.__wbg_ptr, ptr0, len0, val2, val3);
     }
     /**
      * @param {string} viewer

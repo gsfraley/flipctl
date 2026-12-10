@@ -170,7 +170,7 @@ async function play(i) {
   if (mine !== runId) return;
   // if the reader pinned a scenario, hold on it; otherwise advance (looping)
   if (pinned) return;
-  await sleep(reduce ? 4000 : 3200);
+  await sleep(reduce ? 7000 : 6500); // linger so a finished scenario stays readable
   if (mine === runId && !pinned) play((i + 1) % SCENARIOS.length);
 }
 

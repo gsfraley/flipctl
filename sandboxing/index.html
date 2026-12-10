@@ -3,148 +3,100 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FlipCTL: run anything, reach only what you allowed</title>
-<meta name="description" content="A sandboxing proposal for FlipCTL's autonomous agent: a real root shell with real tools, bounded so it can only touch the targets you scoped.">
+<title>Sandboxing · FlipCTL</title>
+<meta name="description" content="Give an autonomous agent a real shell and real tools — then build the fence into the ground it stands on. Watch it work, and watch it get quietly stonewalled.">
 <link rel="stylesheet" href="../style.css">
-<style>
-  .hero h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin: 14px 0 10px; }
-  .hero h1 .accent { color: var(--orange); }
-  .hero .lede { color: #cfc3b6; font-size: 18px; max-width: 760px; margin: 0 auto; }
-  .rule { max-width: 1100px; margin: 10px auto 0; padding: 22px 26px; border-radius: 14px;
-          background: var(--panel); border: 1px solid var(--orange); }
-  .rule h2 { margin: 0 0 6px; font-size: 20px; color: var(--orange-soft); }
-  .rule ol { margin: 10px 0 0; padding-left: 22px; }
-  .rule li { margin: 7px 0; color: #cfc3b6; }
-  .rule li b { color: var(--fg); }
-  .rule .kick { margin: 14px 0 0; color: var(--dim); font-size: 14px; }
-  .rule .kick b { color: var(--orange-soft); }
-
-  details { max-width: 1100px; margin: 12px auto 0; border: 1px solid var(--line); border-radius: 14px;
-            background: var(--panel); overflow: hidden; }
-  details[open] { border-color: #4a3b2b; }
-  summary { list-style: none; cursor: pointer; padding: 18px 22px; display: flex; gap: 14px; align-items: baseline; }
-  summary::-webkit-details-marker { display: none; }
-  summary::before { content: "+"; color: var(--orange); font-weight: 700; font-size: 20px; line-height: 1; flex: none; width: 16px; }
-  details[open] summary::before { content: "\2013"; }
-  summary h3 { margin: 0; font-size: 18px; color: var(--fg); }
-  summary .tag { margin-left: auto; align-self: center; color: var(--dim); font-size: 12px;
-                 border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
-  .detail-body { padding: 2px 24px 22px; color: #cfc3b6; font-size: 15px; line-height: 1.6; }
-  .detail-body :first-child { margin-top: 0; }
-  .detail-body p { margin: 0 0 12px; }
-  .detail-body code { color: var(--orange-soft); }
-  .detail-body pre { margin: 0 0 12px; padding: 14px 16px; border-radius: 10px; background: var(--bg);
-                     font-size: 12.5px; overflow-x: auto; }
-  .detail-body strong { color: var(--fg); }
-
-  .matrix { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 0 0 4px; }
-  .matrix th, .matrix td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .matrix th { color: var(--orange-soft); font-size: 13px; }
-  .matrix td b { color: var(--fg); font-weight: 600; }
-  .matrix td small { color: var(--dim); }
-  .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 650; white-space: nowrap; }
-  .pill.t { background: var(--orange); color: var(--ink); }
-  .pill.m { background: #5a2a1a; color: var(--orange-soft); }
-  .pill.a { background: var(--panel2); color: var(--dim); border: 1px solid var(--line); }
-
-  .section-head { max-width: 1100px; margin: 54px auto 6px; }
-  .section-head h2 { font-size: 28px; margin: 0 0 6px; }
-  .section-head p { color: var(--dim); margin: 0; }
-</style>
+<link rel="stylesheet" href="sandboxing.css">
 </head>
-<body>
+<body class="sb">
 
-<header class="hero">
-  <p class="eyebrow">A community architecture proposal for <a href="https://github.com/flipperdevices/flipctl">FlipCTL</a> · Sandboxing</p>
-  <h1>Run <span class="accent">anything</span>.<br>Reach only what you allowed.</h1>
-  <p class="lede">An autonomous agent is most useful with a real shell and real tools at its fingertips &mdash;
-  and most dangerous for the same reason. FlipCTL's answer: let it run the whole toolbox, but build the
-  fence into the ground it stands on, not into the tools it holds.</p>
+<header class="top">
+  <a class="brand" href="../">FlipCTL</a>
+  <a class="about" href="https://github.com/gsfraley/flipctl/blob/rust-proposal/docs/security.md">Capabilities &amp; approval ↗</a>
 </header>
 
 <main>
+  <section class="intro">
+    <p class="eyebrow">Sandboxing · a FlipCTL architecture proposal</p>
+    <h1>Run <span class="accent">anything</span>.<br>Reach only what you allowed.</h1>
+    <p class="tagline">An autonomous agent is most useful with a real shell and the real toolbox at its
+    fingertips &mdash; and most dangerous for exactly that reason. So we give it the whole toolbox, and
+    build the fence into the <em>ground it stands on</em>, not the tools it holds. Watch it work &mdash;
+    and watch it get quietly stonewalled.</p>
+  </section>
 
-<section>
-  <div class="rule">
-    <h2>One rule decides every boundary</h2>
-    <p style="margin:0;color:#cfc3b6">A target is constrained <b>silently, by the environment</b> &mdash; no wrapper, no permission prompt &mdash; when, and only when, all three hold:</p>
-    <ol>
-      <li><b>There is a chokepoint</b> the action must pass through that we own &mdash; a network device, a socket, a syscall path.</li>
-      <li><b>&ldquo;In&nbsp;scope&rdquo; is a filter on something observable</b> &mdash; a destination IP, a MAC, a BSSID. Something the kernel can read off the wire without understanding meaning.</li>
-      <li><b>The action is bounded</b> &mdash; scope limits <i>where</i>, not <i>how&nbsp;destructive</i>.</li>
-    </ol>
-    <p class="kick">Miss any one, and the transparent fence can't hold it. Those cases &mdash; and only those &mdash; retreat behind <b>flipdo</b>, a single, well-documented, fully-logged interface. Everything else just runs.</p>
-  </div>
-</section>
+  <section class="replay" aria-label="Engagement replay">
+    <div class="switcher" id="switcher"></div>
+    <div class="replay-grid">
+      <div class="term">
+        <div class="term-bar">
+          <i></i><i></i><i></i>
+          <span class="who">agent@flipctl — engagement: live</span>
+          <span class="tag">replay</span>
+        </div>
+        <pre id="screen" tabindex="0" aria-live="polite"></pre>
+      </div>
+      <aside class="annotator">
+        <div class="ann-kicker" id="ann-kicker">what's happening</div>
+        <p id="ann-text"></p>
+        <ul class="legend">
+          <li><span class="dot ok"></span> it worked &mdash; in scope, ran as written</li>
+          <li><span class="dot absent"></span> silently gone &mdash; out of scope, looks like absence</li>
+          <li><span class="dot fence"></span> refused out loud &mdash; a wall you were told about</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
 
-<section class="how">
-  <h2>The shape of it</h2>
-  <p class="sub">The agent lives in a locked box. Most of what it does is checked at the walls of that box; a little of it is checked at a door it has to knock on.</p>
+  <section class="talk">
+    <div class="head">
+      <h2>The sandbox talks back &mdash; carefully</h2>
+      <p>The hardest question isn't how to block an action. It's when to <em>tell the agent</em> that you did.
+      One line decides it: <b>does naming the target defeat the point?</b></p>
+    </div>
+    <div class="band">
+      <div class="cell silent">
+        <h3>Stay silent when the target is the secret</h3>
+        <p>When the agent is <em>discovering</em> &mdash; a broad scan, listening for APs &mdash; out-of-scope
+        targets must look like <b>natural absence</b>. Not an error; just nothing there, the same as if they
+        were switched off. It never learns what it can't touch, so it's never tempted. A dropped probe reads
+        as &ldquo;no host up,&rdquo; and that's the whole point.</p>
+      </div>
+      <div class="cell loud">
+        <h3>Answer out loud when it already knows</h3>
+        <p>When the agent <em>names</em> a target &mdash; <code>nmap 10.0.9.5</code>, <code>--target garage-2</code>
+        &mdash; it already knows that thing exists. Silence would make it misread policy as a broken adapter and
+        flail. So the fence answers legibly and <b>attributed to the command</b>, over a side channel that never
+        pollutes the tool's own output &mdash; and the same note lands in the audit log. The thing that keeps
+        the agent sane is the thing that proves what it did.</p>
+      </div>
+    </div>
+  </section>
 
-  <div class="pipeline">
-    <div class="box a">Agent<small>root shell, real tools</small></div>
-    <div class="arrow">a command</div>
-    <div class="box core">Host kernel<small>netns · nftables · eBPF</small></div>
-    <div class="arrow">in scope?</div>
-    <div class="box b">The world<small>networks, hosts, radios</small></div>
-  </div>
-  <p class="sub" style="text-align:center;margin-top:14px">&hellip; and for everything the kernel can't judge:</p>
-  <div class="pipeline">
-    <div class="box a">Agent<small>flipdo &lt;verb&gt; --target handle</small></div>
-    <div class="arrow">knock</div>
-    <div class="box core">flipdo<small>scope registry · gates · log</small></div>
-    <div class="arrow">allowed</div>
-    <div class="box b">Sub-GHz · NFC · HID &hellip;</div>
-  </div>
-</section>
+  <section>
+    <div class="head">
+      <h2>One rule draws every boundary</h2>
+    </div>
+    <div class="rule">
+      <h3>Constrain it silently, by the environment</h3>
+      <p>&mdash; no wrapper, no prompt &mdash; when, and only when, all three hold:</p>
+      <ol>
+        <li><b>There is a chokepoint</b> the action must pass through that we own &mdash; a network device, a socket, a syscall path.</li>
+        <li><b>&ldquo;In&nbsp;scope&rdquo; is a filter on something observable</b> &mdash; a destination IP, a MAC, a BSSID. Something the kernel reads off the wire without understanding meaning.</li>
+        <li><b>The action is bounded</b> &mdash; scope limits <i>where</i>, not <i>how&nbsp;destructive</i>.</li>
+      </ol>
+      <p class="kick">Miss any one, and the transparent fence can't hold it. Those cases &mdash; and only those &mdash; step behind <b>flipdo</b>: one well-documented, fully-logged command the agent chains in bash, where scope is named by registered handle, not raw parameter.</p>
+    </div>
+  </section>
 
-<div class="section-head">
-  <h2>How the fence is built</h2>
-  <p>Eight decisions, each expandable. The headline is the promise; open it for the mechanism.</p>
-</div>
-
-<details open>
-  <summary><h3>Give it a real shell, not a toy API</h3><span class="tag">foundation</span></summary>
-  <div class="detail-body">
-    <p>The agent gets a <strong>root shell with the real toolbox</strong> &mdash; <code>nmap</code>, <code>aircrack-ng</code>, <code>hashcat</code>, <code>bettercap</code>, all of it &mdash; not a hand-written SDK that re-spells each one.</p>
-    <p>This is a knowledge decision as much as a power one. Every man page, every writeup, every CTF walkthrough the model absorbed in training is about the <em>real</em> flags. Wrap those tools in a bespoke API and you take a capability the model knows cold and make it something it has never seen. A real goal (&ldquo;get onto this network&rdquo;) has many routes &mdash; WPS, handshake&nbsp;+&nbsp;hashcat, an IoT pivot &mdash; and chaining thirty commands to find one that works is exactly the iteration a shell is built for and a fixed verb-list smothers.</p>
-    <p>So the default is: <strong>let it run.</strong> The constraints live elsewhere.</p>
-  </div>
-</details>
-
-<details>
-  <summary><h3>Constrain the environment, not the tools</h3><span class="tag">transparent</span></summary>
-  <div class="detail-body">
-    <p>Wherever the rule's three conditions hold, scope is enforced by the host kernel, invisibly, below the tool. Two planes cover most of the attack surface:</p>
-    <p><strong>The IP plane &mdash; airtight.</strong> A network namespace plus an <code>nftables</code> (or tc-eBPF) ruleset drops anything not bound for an in-scope address. Out-of-scope hosts simply don't answer; as far as the tool can tell, they don't exist.</p>
-<pre><code># only the scoped subnet is reachable; everything else is silently dropped
-nft add rule inet scope egress ip daddr != 10.42.7.0/24 drop</code></pre>
-    <p><strong>The 802.11 plane &mdash; tractable.</strong> Monitor mode bypasses the netdev stack, so a namespace won't filter it. But the key realisation is that <em>watching</em> the air isn't the harm &mdash; <em>acting</em> is, and active frames go <strong>out</strong> through the monitor interface. A tc-eBPF hook on its egress reads the 802.11 header and drops any frame whose target BSSID isn't scoped.</p>
-<pre><code># egress eBPF on wlan0mon: parse radiotap + 802.11, drop if addr1/addr3
-# is not the armed BSSID. aireplay-ng runs unmodified and never knows.</code></pre>
-    <p>Passive capture stays wide open. The tools run exactly as documented.</p>
-  </div>
-</details>
-
-<details>
-  <summary><h3>When the kernel can't help, <code>flipdo</code> can</h3><span class="tag">mediated</span></summary>
-  <div class="detail-body">
-    <p>A raw radio has no chokepoint; &ldquo;whose garage&rdquo; or &ldquo;whose keycard&rdquo; is a <em>meaning</em>, not an address. Those actions retreat behind <strong>flipdo</strong> &mdash; one CLI the agent chains in bash alongside the raw tools.</p>
-    <p>The elegant part: flipdo wraps exactly the actions that have <strong>no public corpus to lose</strong>. There is no canonical &ldquo;garage-door transmit&rdquo; command in any blog post; that surface was always going to be bespoke. So you pay the out-of-distribution cost precisely where it is already zero, and keep the raw tools raw precisely where the world's documentation is rich. The split &ldquo;shell vs flipdo&rdquo; lands almost exactly on &ldquo;does public CLI knowledge exist?&rdquo;</p>
-    <p><strong>Scope by handle, not by parameter.</strong> The agent never names a raw frequency and code; it names a handle that was registered when the engagement was armed. Out-of-scope devices have no handle &mdash; the semantic twin of the kernel dropping an out-of-scope packet.</p>
-<pre><code>flipdo subghz replay --target garage-1      # garage-1 was armed; the neighbour's was not
-flipdo nfc emulate   --cred  front-door      # a registered credential, by name
-flipdo badusb run    --payload audit-kiosk   # an approved payload, nothing freehand</code></pre>
-    <p>flipdo looks like a good Unix citizen &mdash; subcommands, stdin/stdout, exit codes, a real man page &mdash; so the model's general &ldquo;drive a documented CLI&rdquo; skill carries even to commands it has never met. It is also the natural home for the gates no address filter can express: destructive-confirm, rate limits, and the re-authorisation checkpoint.</p>
-  </div>
-</details>
-
-<details>
-  <summary><h3>The capability map</h3><span class="tag">battle-tested</span></summary>
-  <div class="detail-body">
-    <p>The whole surface, run through the one rule:</p>
+  <section>
+    <div class="head">
+      <h2>The capability map</h2>
+      <p>The whole surface, run through that one rule. The fault line isn't RF &mdash; it's whether a kernel
+      chokepoint exists at all.</p>
+    </div>
     <table class="matrix">
-      <thead><tr><th>Capability</th><th>Chokepoint?</th><th>Scope is&hellip;</th><th>Verdict</th></tr></thead>
+      <thead><tr><th>Capability</th><th>Chokepoint?</th><th>Scope is…</th><th>Verdict</th></tr></thead>
       <tbody>
         <tr><td><b>IP / host ops</b> <small>nmap, hashcat, exploits</small></td><td>netns / socket</td><td>address</td><td><span class="pill t">transparent</span></td></tr>
         <tr><td><b>WiFi 802.11 active</b> <small>deauth, inject</small></td><td>monitor egress</td><td>address (BSSID)</td><td><span class="pill t">transparent</span></td></tr>
@@ -153,63 +105,58 @@ flipdo badusb run    --payload audit-kiosk   # an approved payload, nothing free
         <tr><td><b>NFC / RFID</b> <small>emulate, write</small></td><td>none meaningful</td><td>credential</td><td><span class="pill m">flipdo</span></td></tr>
         <tr><td><b>BadUSB / HID</b></td><td>none &mdash; it is a keyboard</td><td>host unknowable</td><td><span class="pill a">arm-time only</span></td></tr>
         <tr><td><b>GPIO / JTAG / UART</b></td><td>none &mdash; electrical</td><td>physical presence</td><td><span class="pill a">arm-time + log</span></td></tr>
-        <tr><td><b>BLE connect</b></td><td>HCI stack</td><td>address (BD_ADDR)</td><td><span class="pill t">transparent</span></td></tr>
         <tr><td><b>BLE broadcast / spam</b></td><td>HCI, but broadcast</td><td>semantic</td><td><span class="pill m">flipdo</span></td></tr>
       </tbody>
     </table>
-    <p>The pattern it exposes: everything with a kernel chokepoint and an address-shaped scope is already solved by the two planes. Everything that is a raw radio, a raw bus, or a USB keyboard has no chokepoint at all &mdash; and that, not RF specifically, is the real fault line.</p>
-  </div>
-</details>
+  </section>
 
-<details>
-  <summary><h3>Root inside, powerless over the walls</h3><span class="tag">invariant</span></summary>
-  <div class="detail-body">
-    <p>Giving a capable agent root sounds reckless until you separate two kinds of root. The agent runs in a <strong>user-namespaced container</strong>: root <em>inside</em> maps to an unprivileged user on the host. The scope enforcement &mdash; the namespace, the nftables rules, the eBPF programs &mdash; is loaded by the <strong>host</strong>, outside the container's authority.</p>
-    <p>So container-root can invoke <code>aireplay-ng</code> all it likes and cannot unload the host's eBPF filter, cannot leave its network namespace, cannot rewrite the rules that bound it. Power over the tools; no power over the fence. That asymmetry is the whole reason &ldquo;give it a shell&rdquo; is safe to say out loud.</p>
-  </div>
-</details>
+  <section>
+    <div class="head">
+      <h2>How the fence is built</h2>
+      <p>Four load-bearing decisions.</p>
+    </div>
+    <div class="cards">
+      <article>
+        <h3>A real shell, not a toy API</h3>
+        <p>Every man page and writeup the model learned is about the <em>real</em> flags. Wrapping <code>nmap</code>
+        or <code>aircrack</code> in a bespoke API throws that knowledge away. So the default is: let it run. The
+        constraints live elsewhere.</p>
+      </article>
+      <article>
+        <h3>Constrain the ground, not the tools</h3>
+        <p>Where a chokepoint exists, the host kernel enforces scope below the tool: <code>netns</code> + <code>nftables</code>
+        on the IP plane, a tc-eBPF egress hook on the monitor interface for 802.11. Tools run unmodified and never
+        know.</p>
+      </article>
+      <article>
+        <h3>Root inside, powerless over the walls</h3>
+        <p>The agent is root inside a <b>user-namespaced</b> container &mdash; unprivileged on the host. The rules that
+        bound it are loaded <em>outside</em> its authority, so it can drive every tool and unload none of the fence.</p>
+      </article>
+      <article>
+        <h3>Honest about the edges</h3>
+        <p>BadUSB and JTAG have no runtime scope &mdash; only arming and your own hand. Scope grows when you pivot,
+        so a <b>re-authorisation checkpoint</b> is built in. RF scope is fuzzy; we don't oversell it.</p>
+      </article>
+    </div>
+  </section>
 
-<details>
-  <summary><h3>The lifeline is not a weapon</h3><span class="tag">isolation</span></summary>
-  <div class="detail-body">
-    <p>When the device phones home over its own uplink &mdash; a cellular modem, say &mdash; that link is a command channel <em>and</em> an unconstrained door to the entire internet. Left reachable, it is the largest hole in the design: a path to every out-of-scope target on earth, and a pipe for exfiltration.</p>
-    <p>So the <strong>management plane is hard-isolated from the attack plane.</strong> The agent's container cannot see the uplink interface at all; control traffic rides a separate namespace the tools can't address. The lifeline stays a lifeline.</p>
-  </div>
-</details>
+  <section>
+    <div class="head"><h2>Read more</h2></div>
+    <ul class="links">
+      <li><a href="../">The showroom</a> &mdash; one document, every screen: the UI architecture this builds on</li>
+      <li><a href="../endless-ui/">Endless UI</a> &mdash; apps written on the spot for the gadgets around you</li>
+      <li><a href="https://github.com/gsfraley/flipctl/blob/rust-proposal/docs/security.md">Capabilities and approval</a> &mdash; how apps declare what they touch, and how the owner says yes</li>
+    </ul>
+  </section>
 
-<details>
-  <summary><h3>Where it still strains</h3><span class="tag">honest</span></summary>
-  <div class="detail-body">
-    <p>A design worth trusting names its own soft spots:</p>
-    <p><strong>Pure-physical capabilities can't be constrained at runtime.</strong> BadUSB and JTAG have no software scope at all &mdash; you physically plugged in or clipped on. flipdo can require that you <em>declared</em> the target and can log what happened, but the real gate is the arming step and your own hand. Some classes are authorisation-only, and the design admits it.</p>
-    <p><strong>Scope is not static.</strong> The moment the agent is on an in-scope host, that host's other interface reaches a segment nobody armed. No up-front filter can anticipate the reachable set after a pivot &mdash; so a <em>re-authorisation checkpoint</em> is built in: flipdo can pause and ask to widen scope, which means a human-in-the-loop path exists even in &ldquo;autonomous&rdquo; mode, on purpose.</p>
-    <p><strong>RF scope is fuzzy.</strong> Rolling codes and crypto mean flipdo can only act on registered captures, and even &ldquo;replay my own garage&rdquo; may fail against a real system. We don't oversell what an RF boundary can promise.</p>
-  </div>
-</details>
-
-<details>
-  <summary><h3>Arm it, watch it, audit it</h3><span class="tag">the human</span></summary>
-  <div class="detail-body">
-    <p>A hundred commands can't be approved one by one on a small screen &mdash; so the human leaves the <em>inner</em> loop entirely and spends attention on three touchpoints instead:</p>
-    <p><strong>Arm.</strong> One screen. Target, scope, time box, the handles that will exist. You approve the <em>envelope</em>, once &mdash; not the packets.</p>
-    <p><strong>Watch.</strong> A hardware button is an instant halt. You don't read the screen mid-run; you keep one thumb on the kill switch.</p>
-    <p><strong>Audit.</strong> Every shell command and every flipdo call is logged, reviewed <em>after</em>, with anything the fence blocked flagged. The constraints are the policy; the log is the proof.</p>
-    <p>This is the same posture FlipCTL already takes with apps, scaled up: capabilities are declared, and <a href="https://github.com/gsfraley/flipctl/blob/rust-proposal/docs/security.md">the owner decides</a>.</p>
-  </div>
-</details>
-
-<section class="how">
-  <h2>Read more</h2>
-  <ul class="links">
-    <li><a href="../">The showroom</a>: one document, every screen &mdash; the UI architecture this builds on</li>
-    <li><a href="https://github.com/gsfraley/flipctl/blob/rust-proposal/docs/security.md">Capabilities and approval</a>: how apps declare what they touch, and how the owner says yes</li>
-    <li><a href="https://github.com/gsfraley/flipctl/blob/rust-proposal/docs/README.md">The proposal</a>: goals, layers, milestones</li>
-  </ul>
-</section>
-
+  <footer class="foot">
+    A proposal, not the FlipCTL project's direction. Autonomous operation is for authorised, consensual
+    security testing only. The replay is illustrative; commands are simulated. Source on
+    <a href="https://github.com/gsfraley/flipctl/tree/gh-pages">GitHub</a>.
+  </footer>
 </main>
 
-<footer>A proposal, not the FlipCTL project's direction. Autonomous operation is for authorised, consensual security testing only. Source on <a href="https://github.com/gsfraley/flipctl/tree/gh-pages">GitHub</a>.</footer>
-
+<script type="module" src="sandboxing.js"></script>
 </body>
 </html>

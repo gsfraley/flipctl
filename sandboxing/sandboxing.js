@@ -80,13 +80,20 @@ let pinned = false; // a clicked scenario pins the carousel until page refresh
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function setNote(text) {
+function clearNotes() {
+  if (annText) annText.innerHTML = "";
+}
+
+function addNote(text) {
   if (!annText) return;
-  annText.classList.remove("show");
-  // force reflow so the fade restarts
-  void annText.offsetWidth;
-  annText.textContent = text;
-  annText.classList.add("show");
+  const p = document.createElement("p");
+  p.className = "ann-item";
+  p.textContent = text;
+  [...annText.children].forEach((c) => c.classList.remove("latest"));
+  annText.appendChild(p);
+  void p.offsetWidth; // reflow so the fade plays
+  p.classList.add("show", "latest");
+  annText.scrollTop = annText.scrollHeight;
 }
 
 function buildSwitcher() {
@@ -146,12 +153,13 @@ async function play(i) {
   markActive(i);
   const s = SCENARIOS[i];
   screen.textContent = "";
-  setNote(s.note);
+  clearNotes();
+  addNote(s.note);
   await sleep(reduce ? 0 : 350);
 
   for (const line of s.lines) {
     if (mine !== runId) return;
-    if (line.note) setNote(line.note);
+    if (line.note) addNote(line.note);
     if (line.k === "cmd") {
       await typeCmd(line, mine);
     } else {

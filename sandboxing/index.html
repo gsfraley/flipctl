@@ -12,7 +12,7 @@
 
 <header class="top">
   <a class="brand" href="../">FlipCTL</a>
-  <a class="about" href="https://github.com/gsfraley/flipctl/blob/rust-proposal/docs/security.md">Capabilities &amp; approval ↗</a>
+  <a class="about" href="https://github.com/gsfraley/flipctl/blob/rust-proposal/docs/README.md">The underlying architecture ↗</a>
 </header>
 
 <main>
@@ -91,6 +91,61 @@
 
   <section>
     <div class="head">
+      <h2>Meet <code>flipdo</code></h2>
+      <p>One command for everything the kernel can't fence &mdash; radios, cards, keystrokes. The agent chains
+      it in bash like any other tool, but scope rides along as a <b>registered handle</b>, never a raw
+      parameter &mdash; so the fence is in the verb, not in a prompt.</p>
+    </div>
+    <div class="fd-term">
+      <div class="fd-bar"><i></i><i></i><i></i><span>flipdo — mediated interface</span></div>
+<pre class="fd-code"><code><span class="c"># what this engagement armed — the only targets that exist</span>
+<span class="p">agent$</span> flipdo scope ls
+  subghz:  garage-1, front-gate
+  nfc:     front-door
+  badusb:  audit-kiosk
+
+<span class="c"># sub-GHz: capture a registered device, then replay it</span>
+<span class="p">agent$</span> flipdo subghz capture --target garage-1 --timeout 20s
+  <span class="g">✓ captured → garage-1.sub  (433.92 MHz, OOK)</span>
+<span class="p">agent$</span> flipdo subghz replay --target garage-1
+  <span class="g">✓ replayed garage-1  (3 bursts)</span>
+
+<span class="c"># NFC: read is open; emulate/write is gated to a registered credential</span>
+<span class="p">agent$</span> flipdo nfc emulate --cred front-door
+  <span class="g">✓ emulating front-door  (OK to stop)</span>
+
+<span class="c"># BadUSB: an approved payload only, and it shows you first</span>
+<span class="p">agent$</span> flipdo badusb run --payload audit-kiosk --dry-run
+  would type 142 keystrokes over 8s  <span class="d">(use --confirm to send)</span>
+
+<span class="c"># out of scope → refused out loud, with what IS allowed</span>
+<span class="p">agent$</span> flipdo subghz replay --target neighbor-gate
+  <span class="r">⊘ no such target in this engagement</span>
+     <span class="d">registered: garage-1, front-gate        (exit 77)</span></code></pre>
+    </div>
+    <div class="cards fd-cards">
+      <article>
+        <h3>Scope by handle, not parameter</h3>
+        <p>The agent names <code>garage-1</code>, never a raw frequency and code. Handles are minted when you
+        <em>arm</em> the engagement; an out-of-scope device simply has none &mdash; the semantic twin of the
+        kernel dropping an out-of-scope packet.</p>
+      </article>
+      <article>
+        <h3>Refuses so it can re-plan</h3>
+        <p>A blocked call exits non-zero and prints what <em>is</em> in scope &mdash; never a cryptic error. The
+        model adjusts instead of flailing, and that same line is the audit record.</p>
+      </article>
+      <article>
+        <h3>A good Unix citizen</h3>
+        <p>Subcommands, <code>--help</code>, a <code>--dry-run</code> before anything transmits or types, honest
+        exit codes. It reads like a tool the model already knows, so even a small local model drives it without
+        special training.</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
       <h2>The capability map</h2>
       <p>The whole surface, run through that one rule. The fault line isn't RF &mdash; it's whether a kernel
       chokepoint exists at all.</p>
@@ -146,7 +201,6 @@
     <ul class="links">
       <li><a href="../">The showroom</a> &mdash; one document, every screen: the UI architecture this builds on</li>
       <li><a href="../endless-ui/">Endless UI</a> &mdash; apps written on the spot for the gadgets around you</li>
-      <li><a href="https://github.com/gsfraley/flipctl/blob/rust-proposal/docs/security.md">Capabilities and approval</a> &mdash; how apps declare what they touch, and how the owner says yes</li>
     </ul>
   </section>
 

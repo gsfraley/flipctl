@@ -76,6 +76,7 @@ const switcher = document.getElementById("switcher");
 const annText = document.getElementById("ann-text");
 const annKicker = document.getElementById("ann-kicker");
 let runId = 0;
+let pinned = false; // a clicked scenario pins the carousel until page refresh
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -93,7 +94,7 @@ function buildSwitcher() {
     const b = document.createElement("button");
     b.textContent = s.label;
     b.dataset.i = i;
-    b.addEventListener("click", () => play(i));
+    b.addEventListener("click", () => { pinned = true; play(i); });
     switcher.appendChild(b);
   });
 }
@@ -159,9 +160,10 @@ async function play(i) {
     }
   }
   if (mine !== runId) return;
-  // hold on the finished scenario, then advance (looping)
+  // if the reader pinned a scenario, hold on it; otherwise advance (looping)
+  if (pinned) return;
   await sleep(reduce ? 4000 : 3200);
-  if (mine === runId) play((i + 1) % SCENARIOS.length);
+  if (mine === runId && !pinned) play((i + 1) % SCENARIOS.length);
 }
 
 buildSwitcher();

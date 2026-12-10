@@ -37,8 +37,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 72px; }
 .term-bar .who { margin-left: 8px; letter-spacing: .3px; }
 .term-bar .tag { margin-left: auto; color: var(--orange-soft); font-size: 11px;
   border: 1px solid #4a3b2b; border-radius: 999px; padding: 2px 9px; }
-#screen { margin: 0; padding: 16px 18px; min-height: 340px; font-family: var(--mono);
-  font-size: 13.5px; line-height: 1.6; overflow-y: auto; max-height: 440px; }
+#screen { margin: 0; padding: 16px 18px; height: 420px; font-family: var(--mono);
+  font-size: 13.5px; line-height: 1.6; overflow-y: auto; }
 .line { white-space: pre-wrap; word-break: break-word; }
 .line.l-cmd { color: var(--fg); margin-top: 6px; }
 .line.l-cmd:first-child { margin-top: 0; }
